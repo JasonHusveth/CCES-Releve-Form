@@ -201,7 +201,7 @@
   function renderSide1() {
     $('side1Body').innerHTML = SECTIONS.map(function (s) {
       var extra = '';
-      if (s.gps) extra = '<div class="fld w3"><div class="opts"><button type="button" class="btn" id="gpsBtn">Use GPS for this plot</button></div><span class="hint" id="gpsNote">GPS fills latitude, longitude, UTM and accuracy. You can also type latitude and longitude and the UTM fills in.</span></div>';
+      if (s.gps) extra = '<div class="fld w3"><div class="opts"><button type="button" class="btn" id="gpsBtn">Use GPS for this plot</button><button type="button" class="btn" id="trsBtn">Fill T-R-S from location</button></div><span class="hint" id="gpsNote">GPS fills latitude, longitude, UTM, accuracy, and township, range, section and quarters. You can also type latitude and longitude; the rest fills in.</span></div>';
       if (s.plotsize) extra = '<div class="fld w3"><div class="opts"><button type="button" class="btn" data-size="10">10 × 10 m (open)</button><button type="button" class="btn" data-size="20">20 × 20 m (wooded)</button></div></div>';
       return '<div class="sec"><h2>' + s.title + '</h2><div class="sec-body">' + extra + s.fields.map(fieldHTML).join('') + (s.soil ? soilTable() : '') + (s.trees ? treeTable() : '') + '</div></div>';
     }).join('');
@@ -239,6 +239,7 @@
   }
   function side1Events() {
     var cbox = $('side1Body');
+    cbox.addEventListener('change', function (e) { var k = e.target.getAttribute('data-k'); if ((k === 'latitude' || k === 'longitude') && plot.site.latitude && plot.site.longitude) fillTRS(); });
     cbox.addEventListener('focusin', function (e) { if (e.target.hasAttribute('data-combo')) openCB(e.target, false); });
     cbox.addEventListener('input', function (e) { if (e.target.hasAttribute('data-combo')) openCB(e.target, true); });
     cbox.addEventListener('focusout', function (e) { var t = e.target; if (t.hasAttribute('data-combo')) setTimeout(function () { if (cb.input === t && document.activeElement !== t) closeCB(); }, 180); });
@@ -273,6 +274,7 @@
         hb.hidden = !open; t.setAttribute('aria-expanded', String(open)); return;
       }
       if (t.id === 'gpsBtn') return useGPS();
+      if (t.id === 'trsBtn') return fillTRS();
       if (t.hasAttribute('data-size')) {
         var n = +t.getAttribute('data-size');
         $('f-plot_length').value = n; $('f-plot_width').value = n; setSite('plot_length', n); setSite('plot_width', n); return;
@@ -282,6 +284,57 @@
       Array.prototype.forEach.call(t.parentNode.children, function (x) { x.setAttribute('aria-pressed', 'false'); });
       if (!on) t.setAttribute('aria-pressed', 'true');
       setSite(k, on ? '' : v);
+    });
+  }
+  // ----- Township, range, section and quarters from the plot location (same services as the voucher app) -----
+  var QMAP = { A: 'NE', B: 'NW', C: 'SW', D: 'SE', '1': 'NE', '2': 'NW', '3': 'SW', '4': 'SE' };
+  function fetchT(url, ms) {
+    var ctrl = new AbortController(), tid = setTimeout(function () { ctrl.abort(); }, ms);
+    return fetch(url, { signal: ctrl.signal }).finally(function () { clearTimeout(tid); });
+  }
+  function lookupMnGeo(lat, lon) {
+    return fetchT('https://imageserver.gisdata.mn.gov/cgi-bin/pls?latitude=' + lat + '&longitude=' + lon, 8000).then(function (r) {
+      if (!r.ok) throw new Error('MnGeo ' + r.status);
+      return r.text();
+    }).then(function (txt) {
+      function g(tag) { var m = txt.match(new RegExp('<' + tag + '>([^<]*)</' + tag + '>', 'i')); return m ? m[1].trim() : ''; }
+      if (g('e')) throw new Error('MnGeo: ' + g('e'));
+      var twp = g('township'), rng = g('range'), q = g('quarters').toUpperCase(), dir = (g('dir') || g('rangedir') || g('range_dir')).toUpperCase();
+      if (!twp || !rng) throw new Error('No TRS from MnGeo');
+      // "quarters" e.g. "ADDC": 1st letter = quarter of the section, 2nd = quarter-quarter (A NE, B NW, C SW, D SE)
+      return { township: parseInt(twp, 10) + 'N', range: parseInt(rng, 10) + (dir === 'E' || dir === '1' ? 'E' : 'W'), section: g('section') ? String(parseInt(g('section'), 10)) : '',
+               qrt: QMAP[q[0]] || '', qqrt: QMAP[q[1]] || '', county: g('county') || g('countyname') || g('county_name'), source: 'MnGeo' };
+    });
+  }
+  function lookupBLM(lat, lon) {
+    var p = new URLSearchParams({ geometry: lon + ',' + lat, geometryType: 'esriGeometryPoint', inSR: '4326', spatialRel: 'esriSpatialRelIntersects',
+      outFields: 'TWNSHPNO,TWNSHPDIR,RANGENO,RANGEDIR,FRSTDIVNO,FRSTDIVTYP,QSEC,QQSEC', returnGeometry: 'false', f: 'json' });
+    return fetchT('https://gis.blm.gov/arcgis/rest/services/Cadastral/BLM_Natl_PLSS_CadNSDI/MapServer/3/query?' + p, 12000).then(function (r) {
+      if (!r.ok) throw new Error('BLM ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      if (!d.features || !d.features.length) throw new Error('No BLM data at this point');
+      var f = d.features[0].attributes, twp = parseInt(f.TWNSHPNO || '0', 10);
+      if (!twp) throw new Error('No BLM TRS at this point');
+      return { township: twp + ((f.TWNSHPDIR || 'N').trim().toUpperCase() === 'S' ? 'S' : 'N'), range: parseInt(f.RANGENO || '0', 10) + ((f.RANGEDIR || '').trim().toUpperCase() === 'E' ? 'E' : 'W'),
+               section: f.FRSTDIVNO ? String(parseInt(f.FRSTDIVNO, 10)) : '', qrt: (f.QSEC || '').trim(), qqrt: (f.QQSEC || '').trim(), county: '', source: 'BLM' };
+    });
+  }
+  var trsSeq = 0;
+  function fillTRS() {
+    var la = +plot.site.latitude, lo = +plot.site.longitude, n = $('gpsNote'), my = ++trsSeq, forPlot = plot.id;
+    if (!(la > 24 && la < 50 && lo < -66 && lo > -125)) { if (n) n.textContent = 'Enter latitude and longitude first, or use GPS.'; return; }
+    if (n) n.textContent = 'Looking up township, range and section…';
+    lookupMnGeo(la, lo).catch(function () { return lookupBLM(la, lo); }).then(function (t) {
+      if (my !== trsSeq || plot.id !== forPlot) return;
+      ['township', 'range', 'section', 'qqrt', 'qrt'].forEach(function (k) { if (t[k]) { plot.site[k] = t[k]; var el = $('f-' + k); if (el) el.value = t[k]; } });
+      if (t.county && !plot.site.county_name) { var c = t.county.replace(/\s+county$/i, ''); plot.site.county_name = c; $('f-county_name').value = c; renderHeader(); }
+      save();
+      if (n) n.textContent = 'Filled T' + t.township + ' R' + t.range + ' Sec. ' + (t.section || '?') + (t.qqrt && t.qrt ? ', ' + t.qqrt + ' of ' + t.qrt : '') + ' from ' + t.source + '. Check it against your map.';
+    }, function (err) {
+      if (my !== trsSeq) return;
+      if (n) n.textContent = window.claude ? 'The township lookup is blocked in this preview. It runs in the installed (GitHub) version; enter T-R-S by hand here.'
+        : (err && err.name === 'AbortError' ? 'The township lookup timed out. Check your signal and press “Fill T-R-S from location” again.' : 'The township lookup did not work (' + (err && err.message || 'no connection') + '). Enter T-R-S by hand, or try again with a signal.');
     });
   }
   function useGPS() {
@@ -294,7 +347,7 @@
         $('f-latitude').value = la; $('f-longitude').value = lo; setSite('latitude', la); setSite('longitude', lo);
         var acc = Math.round(p.coords.accuracy); $('f-utm_accuracy').value = acc; setSite('utm_accuracy', acc);
         $('f-location_source_name').value = 'GPS -unscrambled (after 1999)'; setSite('location_source_name', 'GPS -unscrambled (after 1999)');
-        n.textContent = 'Location set, accuracy about ' + acc + ' m.';
+        n.textContent = 'Location set, accuracy about ' + acc + ' m.'; fillTRS();
       }, function () { n.textContent = 'GPS is blocked in this preview. Type latitude and longitude and the UTM fills in. GPS will work once the app is hosted on GitHub.'; },
       { enableHighAccuracy: true, timeout: 15000 });
     } catch (e) { n.textContent = 'GPS is not available here. Type latitude and longitude instead.'; }
@@ -306,7 +359,7 @@
     $('s2head').innerHTML = [['Surveyor’s relevé #', s.surveyors_releve_nbr], ['Surveyor', s.lead_surveyors_name], ['Date', s.date_], ['County', s.county_name], ['Place name', s.place_name], ['DNR relevé #', s.dnr_releve_nbr]]
       .map(function (p) { return '<div><b>' + p[0] + ':</b> ' + (p[1] ? esc(p[1]) : '<span class="note">blank</span>') + '</div>'; }).join('');
     $('barTitle').textContent = (s.surveyors_releve_nbr || 'New relevé') + (s.place_name ? ' · ' + s.place_name : '');
-    $('barSub').textContent = (s.date_ || '') + (plot.revisitOf ? ' · revisit' : '') + ' · CCES v0.1.0';
+    $('barSub').textContent = (s.date_ || '') + (plot.revisitOf ? ' · revisit' : '') + ' · CCES v0.1.1';
   }
   function groupWhat(g) {
     if (!g.phys) return 'Type the life form and height class, for example E4, D1-3 or G2.';
