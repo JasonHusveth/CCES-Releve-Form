@@ -359,7 +359,7 @@
     $('s2head').innerHTML = [['Surveyor’s relevé #', s.surveyors_releve_nbr], ['Surveyor', s.lead_surveyors_name], ['Date', s.date_], ['County', s.county_name], ['Place name', s.place_name], ['DNR relevé #', s.dnr_releve_nbr]]
       .map(function (p) { return '<div><b>' + p[0] + ':</b> ' + (p[1] ? esc(p[1]) : '<span class="note">blank</span>') + '</div>'; }).join('');
     $('barTitle').textContent = (s.surveyors_releve_nbr || 'New relevé') + (s.place_name ? ' · ' + s.place_name : '');
-    $('barSub').textContent = (s.date_ || '') + (plot.revisitOf ? ' · revisit' : '') + ' · CCES v0.1.1';
+    $('barSub').textContent = (s.date_ || '') + (plot.revisitOf ? ' · revisit' : '') + ' · CCES v0.1.3';
   }
   function groupWhat(g) {
     if (!g.phys) return 'Type the life form and height class, for example E4, D1-3 or G2.';
@@ -573,18 +573,15 @@
     var provs = [['EBF', 'Eastern Broadleaf Forest'], ['LMF', 'Laurentian Mixed Forest'], ['PPA', 'Prairie Parkland'], ['TAP', 'Tallgrass Aspen Parklands (uses Prairie Parkland values)']];
     var h = '<div class="fqa-top"><div class="fld" style="flex:0 1 380px"><label for="prov">ECS province for C-values</label><select id="prov">' + provs.map(function (p) { return '<option value="' + p[0] + '"' + (plot.province === p[0] ? ' selected' : '') + '>' + p[1] + '</option>'; }).join('') + '</select><span class="hint">Set by hand in this draft. The hosted app will set it from the plot location.</span></div>' +
       '<div class="note">Plot area: <b>' + (area ? esc(area) + ' m²' : 'not entered') + '</b>. FQI and wFQI are comparable only between plots of the same area.</div></div>';
-    if (f.status === 'too-few') h += '<div class="flag">Only ' + a.n + ' species with C-values. FQI and wFQI are not reported below ' + f.minN + ' species, and mean C is provisional.</div>';
-    else if (f.status === 'low-count') h += '<div class="flag">Low species count (' + a.n + '). Read FQI and wFQI with care below ' + f.flagN + ' species.</div>';
-    else h += '<div class="flag ok">' + a.n + ' species with C-values.</div>';
-    var hide = f.status === 'too-few';
+    h += '<div class="flag ok">' + a.n + ' species with C-values.</div>';
     function row(l, x, y, d) { return '<tr><td>' + l + '</td><td class="num">' + x + '</td><td class="num">' + y + '</td>' + (d ? '<td style="text-align:left" class="note">' + d + '</td>' : '<td></td>') + '</tr>'; }
     h += '<div class="scroll" style="margin-top:10px"><table class="grid mt"><thead><tr><th>Metric</th><th>Native only</th><th>All species (introduced C = 0)</th><th style="text-align:left">Notation</th></tr></thead><tbody>' +
       row('Species richness', n.richness, a.richness, 'S, S<sub>i</sub>') +
       row('Species with a C-value', n.n, a.n, 'used for the means and √S') +
       row('Mean C', fmt(n.meanC), fmt(a.meanC), 'C, C<sub>i</sub>') +
-      row('FQI', hide ? 'n/r' : fmt(n.fqi), hide ? 'n/r' : fmt(a.fqi), 'mean C × √S') +
+      row('FQI', fmt(n.fqi), fmt(a.fqi), 'mean C × √S') +
       row('Weighted C', fmt(n.wC), fmt(a.wC), 'wC = Σ(p × C), p = relative cover') +
-      row('Weighted FQI', hide ? 'n/r' : fmt(n.wfqi), hide ? 'n/r' : fmt(a.wfqi), 'wC × √S') +
+      row('Weighted FQI', fmt(n.wfqi), fmt(a.wfqi), 'wC × √S') +
       '</tbody></table></div>';
     h += '<p class="note" style="margin:8px 0 0">Introduced: ' + (f.pctIntroducedSpecies == null ? '–' : f.pctIntroducedSpecies + '% of species, ' + (f.pctIntroducedCover == null ? '–' : f.pctIntroducedCover + '% of cover')) + '. ' +
       'Left out: ' + f.skipped.outside + ' outside plot, ' + f.skipped.unidentified + ' not identified to species, ' + f.skipped.dead + ' dead, ' + f.skipped.nonvascular + ' moss or lichen. ' +
@@ -607,7 +604,7 @@
     var h = '<p><button class="btn pri" id="newPlot">+ New relevé</button></p><div class="scroll"><table class="grid"><thead><tr><th>Relevé</th><th>Date</th><th class="num">Species</th><th class="num">Mean C</th><th class="num">FQI</th><th></th></tr></thead><tbody>';
     store.plots.forEach(function (p) {
       var f = RE.computeFQA(p, SPECIES);
-      h += '<tr data-p="' + p.id + '"><td>' + (p.id === plot.id ? '<b>' + esc(plotName(p)) + '</b> <span class="pill">open</span>' : esc(plotName(p))) + (p.revisitOf ? ' <span class="pill">revisit</span>' : '') + '</td><td>' + esc(p.site.date_) + '</td><td class="num">' + f.all.richness + '</td><td class="num">' + fmt(f.all.meanC) + '</td><td class="num">' + (f.status === 'too-few' ? 'n/r' : fmt(f.all.fqi)) + '</td>' +
+      h += '<tr data-p="' + p.id + '"><td>' + (p.id === plot.id ? '<b>' + esc(plotName(p)) + '</b> <span class="pill">open</span>' : esc(plotName(p))) + (p.revisitOf ? ' <span class="pill">revisit</span>' : '') + '</td><td>' + esc(p.site.date_) + '</td><td class="num">' + f.all.richness + '</td><td class="num">' + fmt(f.all.meanC) + '</td><td class="num">' + fmt(f.all.fqi) + '</td>' +
         '<td><button class="btn" data-act="open">Open</button> <button class="btn" data-act="revisit">Start revisit</button> <button class="btn danger" data-act="del">Delete</button></td></tr>';
     });
     h += '</tbody></table></div><p class="note">Start revisit copies a plot’s site data and species into a new relevé dated today, so you confirm or change each line instead of re-entering it.</p>' +
@@ -641,10 +638,10 @@
         });
       });
     } else {
-      head = ['relnumb', 'place_name', 'date', 'ecs_province', 'plot_area_m2', 'native_richness', 'total_richness', 'native_with_C', 'total_with_C', 'pct_introduced_species', 'pct_introduced_cover', 'mean_C_native', 'mean_C_total', 'FQI_native', 'FQI_total', 'wC_native', 'wC_total', 'wFQI_native', 'wFQI_total', 'species_count_flag'];
+      head = ['relnumb', 'place_name', 'date', 'ecs_province', 'plot_area_m2', 'native_richness', 'total_richness', 'native_with_C', 'total_with_C', 'pct_introduced_species', 'pct_introduced_cover', 'mean_C_native', 'mean_C_total', 'FQI_native', 'FQI_total', 'wC_native', 'wC_total', 'wFQI_native', 'wFQI_total'];
       store.plots.forEach(function (p) {
-        var f = RE.computeFQA(p, SPECIES), hide = f.status === 'too-few';
-        rows.push([relnumb(p), p.site.place_name, p.site.date_, p.province, p.site.plot_area, f.native.richness, f.all.richness, f.native.n, f.all.n, f.pctIntroducedSpecies, f.pctIntroducedCover, f.native.meanC, f.all.meanC, hide ? '' : f.native.fqi, hide ? '' : f.all.fqi, f.native.wC, f.all.wC, hide ? '' : f.native.wfqi, hide ? '' : f.all.wfqi, f.status]);
+        var f = RE.computeFQA(p, SPECIES);
+        rows.push([relnumb(p), p.site.place_name, p.site.date_, p.province, p.site.plot_area, f.native.richness, f.all.richness, f.native.n, f.all.n, f.pctIntroducedSpecies, f.pctIntroducedCover, f.native.meanC, f.all.meanC, f.native.fqi, f.all.fqi, f.native.wC, f.all.wC, f.native.wfqi, f.all.wfqi]);
       });
     }
     return RE.toCSV(head, rows);
