@@ -29,7 +29,7 @@
 
   function groupLabel(g) {
     if (!g.phys) return '';
-    var s = g.phys + g.minht + (g.maxht !== g.minht ? '–' + g.maxht : '');
+    var s = g.minht == null ? g.phys + '?' : g.phys + g.minht + (g.maxht !== g.minht ? '–' + g.maxht : '');
     if (g.pcov) s += ' ' + g.pcov;
     if (g.canopy) s += ', Ca';
     return s;

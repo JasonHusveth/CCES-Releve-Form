@@ -386,14 +386,16 @@
     $('s2head').innerHTML = [['Surveyor’s relevé #', s.surveyors_releve_nbr], ['Surveyor', s.lead_surveyors_name], ['Date', s.date_], ['County', s.county_name], ['Place name', s.place_name], ['DNR relevé #', s.dnr_releve_nbr]]
       .map(function (p) { return '<div><b>' + p[0] + ':</b> ' + (p[1] ? esc(p[1]) : '<span class="note">blank</span>') + '</div>'; }).join('');
     $('barTitle').textContent = (s.surveyors_releve_nbr || 'New relevé') + (s.place_name ? ' · ' + s.place_name : '');
-    $('barSub').textContent = (s.date_ || '') + (plot.revisitOf ? ' · revisit' : '') + ' · CCES v0.1.6';
+    $('barSub').textContent = (s.date_ || '') + (plot.revisitOf ? ' · revisit' : '') + ' · CCES v0.1.7';
   }
   function groupWhat(g) {
     if (!g.phys) return 'Type the life form and height class, for example E4, D1-3 or G2.';
+    if (g.minht == null) return 'Copy of a ' + RE.LIFE_FORMS[g.phys].toLowerCase() + ' group. Type its height class after the ' + (g.phys === 'L' ? 'Li' : g.phys) + ', then set covers and delete species not in this layer.';
     var n = RE.NO_LIST[g.phys] ? 'free text entry' : listFor(g.phys).length + ' taxa in list';
     var LO = [null, '0', '0.1', '0.5', '2', '5', '10', '20', '35'], HI = [null, '0.1', '0.5', '2', '5', '10', '20', '35', null];
     var ht = HI[g.maxht] ? LO[g.minht] + '–' + HI[g.maxht] + ' m' : '>' + LO[g.minht] + ' m';
-    return RE.LIFE_FORMS[g.phys] + ', ' + ht + ' · ' + n;
+    var clash = plot.groups.filter(function (o) { return o !== g && o.phys === g.phys && o.minht != null && o.minht <= g.maxht && g.minht <= o.maxht; })[0];
+    return RE.LIFE_FORMS[g.phys] + ', ' + ht + ' · ' + n + (clash ? ' · Overlaps ' + clash.code + ': both include height class ' + Math.max(clash.minht, g.minht) + '.' : '');
   }
   function rowHTML(g, r) {
     var s = r.sp != null ? SPECIES[r.sp] : null, dis = g.phys ? '' : ' disabled', base = 'r-' + r.id;
@@ -412,10 +414,11 @@
   }
   function groupHTML(g) {
     return '<div class="grp" data-g="' + g.id + '"><div class="grp-head">' +
-      '<input id="g-' + g.id + '-code" class="code' + (g.code && !g.phys ? ' bad' : '') + '" data-gf="code" type="text" value="' + esc(g.code) + '" placeholder="E4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Life form and height class code">' +
+      '<input id="g-' + g.id + '-code" class="code' + (g.code && (!g.phys || g.minht == null) ? ' bad' : '') + '" data-gf="code" type="text" value="' + esc(g.code) + '" placeholder="E4" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Life form and height class code">' +
       '<label>cover <select id="g-' + g.id + '-pcov" data-gf="pcov" data-codes="1" aria-label="Group cover">' + codeOpts('pcov', ['c', 'i', 'p', 'r', 'b', 'a'], g.pcov) + '</select></label>' +
       '<label title="Tick for the group or groups that form the tree canopy."><input id="g-' + g.id + '-ca" data-gf="canopy" type="checkbox"' + (g.canopy ? ' checked' : '') + '> Ca (tree canopy)</label>' +
       '<span class="what">' + esc(groupWhat(g)) + '</span>' +
+      '<button type="button" class="btn sm" data-dup-group="1" title="Copy this group and its species to a new group for another height class.">Duplicate</button>' +
       '<button type="button" class="xbtn" data-del-group="1" aria-label="Remove this group">×</button></div>' +
       '<table class="rows"><thead><tr><th class="c-id">ID</th><th class="c-c">C</th><th class="c-s">S</th><th>SPECIES NAME</th><th class="c-rm">REMARKS</th><th class="c-x"></th></tr></thead><tbody>' +
       g.rows.map(function (r) { return rowHTML(g, r); }).join('') + '</tbody></table></div>';
@@ -518,7 +521,7 @@
         var p = RE.parseGroupCode(t.value);
         if (p) { g.phys = p.phys; g.minht = p.minht; g.maxht = p.maxht; if (p.pcov) g.pcov = p.pcov; if (p.canopy) g.canopy = true; g.code = p.phys + p.minht + (p.maxht !== p.minht ? '-' + p.maxht : ''); }
         else { g.phys = ''; g.minht = g.maxht = null; }
-        renderGroup(g); save();
+        renderGroups(); save();
         if (p) { var last = g.rows[g.rows.length - 1], el = $(p.pcov || g.pcov ? 'r-' + last.id + '-sp' : 'g-' + g.id + '-pcov'); if (el) el.focus(); }
         return;
       }
@@ -555,6 +558,15 @@
       var t = e.target.closest('button'); if (!t) return;
       var g = findG(t); if (!g) return;
       if (t.hasAttribute('data-del-row')) { var r = findR(g, t); g.rows = g.rows.filter(function (x) { return x !== r; }); ensureBlank(g); renderGroup(g); return save(); }
+      if (t.hasAttribute('data-dup-group')) {
+        // same life form and species; height class, covers and Ca are left for the new layer
+        var c = newGroup(); c.phys = g.phys; c.code = g.phys === 'L' ? 'Li' : g.phys;
+        c.rows = g.rows.filter(function (x) { return x.taxon; }).map(function (x) { var n = blankRow(); n.taxon = x.taxon; n.sp = x.sp; n.relid = x.relid; return n; });
+        ensureBlank(c);
+        plot.groups.splice(plot.groups.indexOf(g) + 1, 0, c); renderGroups(); save();
+        var ce = $('g-' + c.id + '-code'); if (ce) { ce.focus(); ce.setSelectionRange(ce.value.length, ce.value.length); ce.scrollIntoView({ block: 'center' }); }
+        return;
+      }
       if (t.hasAttribute('data-del-group')) {
         var has = g.rows.some(function (x) { return x.taxon; });
         if (has && t.getAttribute('data-armed') !== '1') { t.setAttribute('data-armed', '1'); t.textContent = 'Remove group?'; t.style.color = 'var(--bad)'; t.style.fontSize = '13px'; return; }
