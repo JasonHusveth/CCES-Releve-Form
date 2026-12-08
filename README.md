@@ -9,4 +9,4 @@ Critical Connections Ecological Services, Inc. Internal working tool.
 - Form fields and guidance: A Handbook for Collecting Vegetation Plot Data in Minnesota: The Relevé Method (MN DNR 2013).
 - Plots are saved on the device. This repository contains no plot data.
 
-Version 0.1.3
+Version 0.1.6

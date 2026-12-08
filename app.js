@@ -15,77 +15,77 @@
   // type: t text, n number, d date, c choice buttons, s select, a textarea. x:1 = CCES extra (not in DNR site table)
   var SECTIONS = [
     { title: 'GENERAL INFORMATION', fields: [
-      { k: 'dnr_releve_nbr', l: 'DNR relevé #', t: 't', w: 1, hint: 'assigned by DNR' },
-      { k: 'lead_surveyors_name', l: 'Surveyor (lead first)', t: 't', w: 2 },
-      { k: 'other_surveyors', l: 'Other surveyors', t: 't', w: 2, x: 1 },
-      { k: 'surveyors_releve_nbr', l: 'Surveyor’s relevé #', t: 't' },
-      { k: 'place_name', l: 'Surveyor’s place name', t: 't', w: 2 },
-      { k: 'institution_name', l: 'Institution', t: 's', o: INSTITUTIONS },
-      { k: 'purpose_name', l: 'Purpose of relevé', t: 'c', o: ['Classification', 'Rare species habitat', 'Monitoring', 'Site documentation', 'Other'], w: 3 },
-      { k: 'revisit', l: 'Revisit', t: 'c', o: YN },
-      { k: 'original_releve_nbr', l: 'Original DNR relevé #', t: 't', w: 1 },
-      { k: 'date_', l: 'Date', t: 'd' },
-      { k: 'mbs_site_nbr', l: 'MBS site #', t: 't', w: 1, x: 1 },
-      { k: 'ownerships_name', l: 'Ownership', t: 's', o: OWNERS, w: 2 } ] },
+      { k: 'dnr_releve_nbr', s: 2, l: 'DNR relevé #', t: 't', w: 1, hint: 'assigned by DNR' },
+      { k: 'lead_surveyors_name', s: 5, l: 'Surveyor (lead first)', t: 't', w: 2 },
+      { k: 'other_surveyors', s: 5, l: 'Other surveyors', t: 't', w: 2, x: 1 },
+      { k: 'surveyors_releve_nbr', s: 3, l: 'Surveyor’s relevé #', t: 't' },
+      { k: 'place_name', s: 5, l: 'Surveyor’s place name', t: 't', w: 2 },
+      { k: 'institution_name', s: 4, l: 'Institution', t: 's', o: INSTITUTIONS },
+      { k: 'purpose_name', s: 12, l: 'Purpose of relevé', t: 'c', o: ['Classification', 'Rare species habitat', 'Monitoring', 'Site documentation', 'Other'], w: 3 },
+      { k: 'revisit', s: 2, l: 'Revisit', t: 'c', o: YN },
+      { k: 'original_releve_nbr', s: 2, l: 'Original DNR relevé #', t: 't', w: 1 },
+      { k: 'date_', s: 2, l: 'Date', t: 'd' },
+      { k: 'mbs_site_nbr', s: 2, l: 'MBS site #', t: 't', w: 1, x: 1 },
+      { k: 'ownerships_name', s: 4, l: 'Ownership', t: 's', o: OWNERS, w: 2 } ] },
     { title: 'VEGETATION INFORMATION', fields: [
-      { k: 'vegetation_group_name', l: 'Vegetation group', t: 'c', o: ['Wooded Upland', 'Open Upland', 'Wooded Wetland', 'Open Wetland'], w: 3 },
-      { k: 'npc_code', l: 'NPC code', t: 't', w: 1, hint: 'e.g. WMn82b' },
-      { k: 'npc_name', l: 'NPC name', t: 't', w: 2, x: 1 },
-      { k: 'npc_rank_name', l: 'NPC ranking in relevé', t: 'c', o: ['A', 'AB', 'B', 'BC', 'C', 'CD', 'D'] },
-      { k: 'typical_of_npc', l: 'Stand typical of NPC', t: 'c', o: ['Yes', 'No', 'Uncertain'] },
-      { k: 'typical_of_npc_modifier', l: 'If no, modifier', t: 'c', o: ['Natural disturbance', 'Human disturbance', 'Young stand', 'Other'] },
-      { k: 'typical_of_stand', l: 'Relevé typical of stand', t: 'c', o: YN },
-      { k: 'typical_of_stand_modifier', l: 'If no, modifier', t: 'c', o: ['Higher quality', 'Lower quality', 'Canopy Gap', 'Other'] },
-      { k: 'plot_location_name', l: 'Plot location in NPC', t: 'c', w: 3, o: ['Far from NPC boundary', 'Moderately far from NPC boundary', 'Close to NPC boundary', 'Ecotonal'] } ] },
+      { k: 'vegetation_group_name', s: 12, l: 'Vegetation group', t: 'c', o: ['Wooded Upland', 'Open Upland', 'Wooded Wetland', 'Open Wetland'], w: 3 },
+      { k: 'npc_code', s: 2, l: 'NPC code', t: 't', w: 1, hint: 'e.g. WMn82b' },
+      { k: 'npc_name', s: 5, l: 'NPC name', t: 't', w: 2, x: 1 },
+      { k: 'npc_rank_name', s: 5, l: 'NPC ranking in relevé', t: 'c', o: ['A', 'AB', 'B', 'BC', 'C', 'CD', 'D'] },
+      { k: 'typical_of_npc', s: 4, l: 'Stand typical of NPC', t: 'c', o: ['Yes', 'No', 'Uncertain'] },
+      { k: 'typical_of_npc_modifier', s: 8, l: 'If no, modifier', t: 'c', o: ['Natural disturbance', 'Human disturbance', 'Young stand', 'Other'] },
+      { k: 'typical_of_stand', s: 4, l: 'Relevé typical of stand', t: 'c', o: YN },
+      { k: 'typical_of_stand_modifier', s: 8, l: 'If no, modifier', t: 'c', o: ['Higher quality', 'Lower quality', 'Canopy Gap', 'Other'] },
+      { k: 'plot_location_name', s: 12, l: 'Plot location in NPC', t: 'c', w: 3, o: ['Far from NPC boundary', 'Moderately far from NPC boundary', 'Close to NPC boundary', 'Ecotonal'] } ] },
     { title: 'LOCATION INFORMATION', gps: 1, fields: [
-      { k: 'latitude', l: 'Latitude', t: 'n', x: 1, hint: 'decimal degrees' },
-      { k: 'longitude', l: 'Longitude', t: 'n', x: 1, hint: 'decimal degrees, negative' },
-      { k: 'utm_easting', l: 'UTM easting', t: 'n', hint: 'NAD83, Zone 15' },
-      { k: 'utm_northing', l: 'UTM northing', t: 'n' },
-      { k: 'utm_accuracy', l: 'UTM accuracy (m)', t: 'n', w: 1 },
-      { k: 'location_source_name', l: 'Location source', t: 's', o: ['GPS -unscrambled (after 1999)', 'GPS -corrected', 'Aerial Photo', 'Topo Map', 'LIDAR', 'Legal Descrip. - Forty', 'Legal Descrip. -Qrtr', 'Legal Descrip. - Section', 'Other', 'Unknown'] },
-      { k: 'permanent_plot', l: 'Permanent marker', t: 'c', o: ['No', 'Yes'] },
-      { k: 'permanent_plot_type_name', l: 'Marker type', t: 's', o: ['Rebar in plot corner', 'Metal stake at one point', 'Nails with washers in all four corners', 'PVC pipe in plot corner', 'Magnet buried in plot center', 'GPS referenced w/ marked tree', 'Other'] },
-      { k: 'permanent_plot_type_description', l: 'Marker placement', t: 't' },
-      { k: 'county_name', l: 'County', t: 's', o: COUNTIES },
-      { k: 'state_code', l: 'State', t: 't', w: 1 },
-      { k: 'township', l: 'Township', t: 't', w: 1, x: 1, hint: 'e.g. 32N' },
-      { k: 'range', l: 'Range', t: 't', w: 1, x: 1, hint: 'e.g. 22W' },
-      { k: 'section', l: 'Section', t: 't', w: 1, x: 1 },
-      { k: 'qqrt', l: 'QQRT', t: 's', w: 1, x: 1, o: ['NE', 'NW', 'SE', 'SW', 'N_', 'S_', 'E_', 'W_'] },
-      { k: 'qrt', l: 'of QRT', t: 's', w: 1, x: 1, o: ['NE', 'NW', 'SE', 'SW', 'N_', 'S_', 'E_', 'W_'] } ] },
+      { k: 'latitude', s: 3, l: 'Latitude', t: 'n', x: 1, hint: 'decimal degrees' },
+      { k: 'longitude', s: 3, l: 'Longitude', t: 'n', x: 1, hint: 'decimal degrees, negative' },
+      { k: 'utm_easting', s: 2, l: 'UTM easting', t: 'n', hint: 'NAD83, Zone 15' },
+      { k: 'utm_northing', s: 2, l: 'UTM northing', t: 'n' },
+      { k: 'utm_accuracy', s: 2, l: 'UTM accuracy (m)', t: 'n', w: 1 },
+      { k: 'location_source_name', s: 4, l: 'Location source', t: 's', o: ['GPS -unscrambled (after 1999)', 'GPS -corrected', 'Aerial Photo', 'Topo Map', 'LIDAR', 'Legal Descrip. - Forty', 'Legal Descrip. -Qrtr', 'Legal Descrip. - Section', 'Other', 'Unknown'] },
+      { k: 'permanent_plot', s: 2, l: 'Permanent marker', t: 'c', o: ['No', 'Yes'] },
+      { k: 'permanent_plot_type_name', s: 3, l: 'Marker type', t: 's', o: ['Rebar in plot corner', 'Metal stake at one point', 'Nails with washers in all four corners', 'PVC pipe in plot corner', 'Magnet buried in plot center', 'GPS referenced w/ marked tree', 'Other'] },
+      { k: 'permanent_plot_type_description', s: 3, l: 'Marker placement', t: 't' },
+      { k: 'county_name', s: 4, l: 'County', t: 's', o: COUNTIES },
+      { k: 'state_code', s: 2, l: 'State', t: 't', w: 1 },
+      { k: 'township', l: 'Township', t: 't', x: 1, line: 1, ph: '32N' },
+      { k: 'range', l: 'Range', t: 't', x: 1, line: 1, ph: '22W' },
+      { k: 'section', l: 'Section', t: 't', x: 1, line: 1 },
+      { k: 'qqrt', l: 'QQRT', t: 's', x: 1, line: 1, o: ['NE', 'NW', 'SE', 'SW', 'N_', 'S_', 'E_', 'W_'] },
+      { k: 'qrt', l: 'of QRT', t: 's', x: 1, line: 1, o: ['NE', 'NW', 'SE', 'SW', 'N_', 'S_', 'E_', 'W_'] } ] },
     { title: 'PLOT INFORMATION', plotsize: 1, fields: [
-      { k: 'plot_length', l: 'Plot length (m)', t: 'n', w: 1 },
-      { k: 'plot_width', l: 'Plot width (m)', t: 'n', w: 1 },
-      { k: 'plot_area', l: 'Plot area (m²)', t: 'n', w: 1, hint: 'filled from length × width' },
-      { k: 'elevation', l: 'Elevation (ft)', t: 'n', w: 1 },
-      { k: 'slope_degrees', l: 'Slope (°)', t: 'n', w: 1 },
-      { k: 'slope_percent', l: 'or slope (%)', t: 'n', w: 1, x: 1 },
-      { k: 'aspect_name', l: 'Aspect', t: 'c', o: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW', 'Level'], w: 2 },
-      { k: 'topographic_context_name', l: 'Topographic context', t: 'c', w: 3, o: ['Crest', 'Upper', 'Middle', 'Lower', 'Toe', 'Flat', 'Depression', 'Uncertain'] } ] },
+      { k: 'plot_length', s: 2, l: 'Plot length (m)', t: 'n', w: 1 },
+      { k: 'plot_width', s: 2, l: 'Plot width (m)', t: 'n', w: 1 },
+      { k: 'plot_area', s: 2, l: 'Plot area (m²)', t: 'n', w: 1, hint: 'length × width' },
+      { k: 'elevation', s: 2, l: 'Elevation (ft)', t: 'n', w: 1 },
+      { k: 'slope_degrees', s: 2, l: 'Slope (°)', t: 'n', w: 1 },
+      { k: 'slope_percent', s: 2, l: 'or slope (%)', t: 'n', w: 1, x: 1 },
+      { k: 'aspect_name', s: 12, l: 'Aspect', t: 'c', o: ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW', 'Level'], w: 2 },
+      { k: 'topographic_context_name', s: 12, l: 'Topographic context', t: 'c', w: 3, o: ['Crest', 'Upper', 'Middle', 'Lower', 'Toe', 'Flat', 'Depression', 'Uncertain'] } ] },
     { title: 'SOIL INFORMATION', soil: 1, fields: [
-      { k: 'litter_thickness', l: 'Litter thickness (cm)', t: 'n', w: 1 },
-      { k: 'litter_type', l: 'Litter type', t: 'c', o: ['Leaves', 'Needles', 'Grass', 'Other'] },
-      { k: 'humus_thickness', l: 'Humus thickness (cm)', t: 'n', w: 1 },
-      { k: 'humus_type', l: 'Humus type', t: 'c', o: ['Mor', 'Moder', 'Prairie Mull', 'Wormed Mull'] },
-      { k: 'earthworms_present', l: 'Earthworms present', t: 'c', o: YN },
-      { k: 'earthworm_rank', l: 'Earthworm rapid assessment rank (low → heavy)', t: 'c', o: ['1', '2', '3', '4', '5'] },
-      { k: 'depth_to_semi_permeable', l: 'Depth to semi-permeable layer (cm)', t: 'n' },
-      { k: 'depth_to_gray_or_redox', l: 'Depth to gray colors or redox (cm)', t: 'n' },
-      { k: 'drainage_class', l: 'Drainage class', t: 'c', w: 3, o: ['excessively well drained', 'well drained', 'moderately well drained', 'somewhat poorly drained', 'poorly drained', 'very poorly drained'] },
-      { k: 'moss_hummocks_height', l: 'Height of moss hummocks (cm)', t: 'n' },
-      { k: 'sphagnum_cover_percent', l: 'Sphagnum cover (%)', t: 'n', w: 1 },
-      { k: 'standing_water_depth', l: 'Depth of standing water (cm)', t: 'n' },
-      { k: 'surface_water_ph', l: 'pH of surface water', t: 'n', w: 1 },
-      { k: 'average_bedrock_depth', l: 'Average depth to bedrock (cm)', t: 'n' },
-      { k: 'exposed_rock_percent', l: 'Exposed rock (%)', t: 'n', w: 1 },
-      { k: 'rock_group', l: 'Rock group', t: 'c', o: ['Felsic', 'Mafic', 'Calcareous', 'Sandstone', 'Sioux Quartzite', 'Other'], w: 2 },
-      { k: 'rock_type', l: 'Rock type', t: 't' },
-      { k: 'general_soil_texture', l: 'General soil texture', t: 'c', w: 3, o: ['Clay', 'Loam', 'Sand', 'Silt', 'Rock', 'Muck', 'Peat', 'Unknown'] } ] },
+      { k: 'litter_thickness', s: 3, l: 'Litter thickness (cm)', t: 'n', w: 1 },
+      { k: 'litter_type', s: 9, l: 'Litter type', t: 'c', o: ['Leaves', 'Needles', 'Grass', 'Other'] },
+      { k: 'humus_thickness', s: 3, l: 'Humus thickness (cm)', t: 'n', w: 1 },
+      { k: 'humus_type', s: 9, l: 'Humus type', t: 'c', o: ['Mor', 'Moder', 'Prairie Mull', 'Wormed Mull'] },
+      { k: 'earthworms_present', s: 3, l: 'Earthworms present', t: 'c', o: YN },
+      { k: 'earthworm_rank', s: 9, l: 'Earthworm rapid assessment rank (low → heavy)', t: 'c', o: ['1', '2', '3', '4', '5'] },
+      { k: 'depth_to_semi_permeable', s: 6, l: 'Depth to semi-permeable layer (cm)', t: 'n' },
+      { k: 'depth_to_gray_or_redox', s: 6, l: 'Depth to gray colors or redox (cm)', t: 'n' },
+      { k: 'drainage_class', s: 12, l: 'Drainage class', t: 'c', w: 3, o: ['excessively well drained', 'well drained', 'moderately well drained', 'somewhat poorly drained', 'poorly drained', 'very poorly drained'] },
+      { k: 'moss_hummocks_height', s: 3, l: 'Height of moss hummocks (cm)', t: 'n' },
+      { k: 'sphagnum_cover_percent', s: 3, l: 'Sphagnum cover (%)', t: 'n', w: 1 },
+      { k: 'standing_water_depth', s: 3, l: 'Depth of standing water (cm)', t: 'n' },
+      { k: 'surface_water_ph', s: 3, l: 'pH of surface water', t: 'n', w: 1 },
+      { k: 'average_bedrock_depth', s: 4, l: 'Average depth to bedrock (cm)', t: 'n' },
+      { k: 'exposed_rock_percent', s: 4, l: 'Exposed rock (%)', t: 'n', w: 1 },
+      { k: 'rock_type', s: 4, l: 'Rock type', t: 't' },
+      { k: 'rock_group', s: 12, l: 'Rock group', t: 'c', o: ['Felsic', 'Mafic', 'Calcareous', 'Sandstone', 'Sioux Quartzite', 'Other'], w: 2 },
+      { k: 'general_soil_texture', s: 12, l: 'General soil texture', t: 'c', w: 3, o: ['Clay', 'Loam', 'Sand', 'Silt', 'Rock', 'Muck', 'Peat', 'Unknown'] } ] },
     { title: 'REMARKS AND NOTES', trees: 1, fields: [
-      { k: 'remarks', l: 'Remarks', t: 'a', w: 3, hint: 'vegetation character and quality, setting, site history, disturbance' },
-      { k: 'notes', l: 'Notes', t: 'a', w: 3, x: 1 },
-      { k: 'photos', l: 'Photos taken', t: 'c', o: YN } ] }
+      { k: 'remarks', s: 12, l: 'Remarks', t: 'a', w: 3, hint: 'vegetation character and quality, setting, site history, disturbance' },
+      { k: 'notes', s: 12, l: 'Notes', t: 'a', w: 3, x: 1 },
+      { k: 'photos', s: 12, l: 'Photos taken', t: 'c', o: YN } ] }
   ];
   var SITE_COLS = ['dnr_releve_nbr', 'lead_surveyors_name', 'surveyors_releve_nbr', 'place_name', 'institution_name', 'purpose_name', 'revisit', 'original_releve_nbr', 'date_', 'ownerships_name', 'vegetation_group_name', 'npc_code', 'npc_class_name', 'npc_type_name', 'npc_subtype_name', 'npc_source', 'used_in_fieldguide', 'npc_rank_name', 'typical_of_npc', 'typical_of_npc_modifier', 'typical_of_stand', 'typical_of_stand_modifier', 'plot_location_name', 'utm_easting', 'utm_northing', 'utm_accuracy', 'permanent_plot', 'permanent_plot_type_name', 'permanent_plot_type_description', 'location_source_name', 'county_name', 'state_code', 'plot_length', 'plot_width', 'plot_area', 'elevation', 'slope_degrees', 'aspect_name', 'topographic_context_name', 'litter_thickness', 'litter_type', 'humus_thickness', 'humus_type', 'earthworms_present', 'earthworm_rank', 'depth_to_semi_permeable', 'depth_to_gray_or_redox', 'drainage_class', 'moss_hummocks_height', 'sphagnum_cover_percent', 'standing_water_depth', 'surface_water_ph', 'average_bedrock_depth', 'exposed_rock_percent', 'rock_group', 'rock_type', 'general_soil_texture', 'upper_soil_texture_name', 'lower_soil_texture_name', 'remarks', 'releve_status_name', 'created_at', 'download_date', 'photos', 'photos_url'];
   var EXTRA_COLS = ['other_surveyors', 'mbs_site_nbr', 'npc_name', 'latitude', 'longitude', 'township', 'range', 'section', 'qqrt', 'qrt', 'slope_percent', 'notes', 'ecs_province'];
@@ -157,8 +157,27 @@
   }
 
   // ---------- Side 1 ----------
+  // Label text with its last word, the "form only" tag and the "?" kept together, so the "?" never drops to a line of its own.
+  function labParts(f, qm, id) {
+    var words = String(f.l).split(' '), tail = esc(words.pop()), head = esc(words.join(' ')), tag = f.x && !f.line ? ' <span class="cx">form only</span>' : '';
+    function L(t) { return id ? '<label for="' + id + '">' + t + '</label>' : t; }
+    if (tag) return L(esc(f.l)) + ' <span class="nw">' + tag.slice(1) + qm + '</span>';
+    return (head ? L(head) + ' ' : '') + '<span class="nw">' + L(tail) + qm + '</span>';
+  }
+  var lineHelp = '';
+  // Fields marked line:1 sit side by side on one row that never wraps (township, range, section, quarters).
+  function fieldsHTML(fields) {
+    var h = '', i = 0;
+    while (i < fields.length) {
+      if (!fields[i].line) { h += fieldHTML(fields[i++]); continue; }
+      var cells = ''; lineHelp = '';
+      while (i < fields.length && fields[i].line) cells += fieldHTML(fields[i++]);
+      h += '<div class="line">' + cells + '<span class="hint">Form only: these are not in the DNR site table.</span>' + lineHelp + '</div>';
+    }
+    return h;
+  }
   function fieldHTML(f) {
-    var v = plot.site[f.k], id = 'f-' + f.k, cls = 'fld' + (f.w ? ' w' + f.w : ''), lab = esc(f.l) + (f.x ? ' <span class="cx">form only</span>' : ''), h = '';
+    var v = plot.site[f.k], id = 'f-' + f.k, cls = 'fld' + (f.line ? '' : ' c' + (f.s || 3)), lab = esc(f.l) + (f.x && !f.line ? ' <span class="cx">form only</span>' : ''), h = '';
     var H = (window.RE_HELP || {})[f.k] || {}, tip = H.g ? ' title="' + esc(H.g) + '"' : '';
     var qm = H.g || H.o ? ' <button type="button" class="qm" data-help="' + f.k + '" aria-expanded="false" aria-label="Guidance for ' + esc(f.l) + '">?</button>' : '';
     var helpBox = H.g || H.o ? '<div class="help" id="help-' + f.k + '" hidden>' + (H.g ? '<p>' + esc(H.g) + '</p>' : '') +
@@ -167,12 +186,13 @@
       h = '<div class="opts" role="group" aria-label="' + esc(f.l) + '">' + f.o.map(function (o) {
         return '<button type="button" data-k="' + f.k + '" data-v="' + esc(o) + '" aria-pressed="' + (v === o) + '"' + (H.o && H.o[o] ? ' title="' + esc(H.o[o]) + '"' : '') + '>(<b>' + esc(o[0]) + '</b>)' + esc(o.slice(1)) + '</button>';
       }).join('') + '</div>';
-      return '<div class="' + cls + '"><span class="lab"' + tip + '>' + lab + qm + '</span>' + h + helpBox + '</div>';
+      return '<div class="' + cls + '"><span class="lab"' + tip + '>' + labParts(f, qm, '') + '</span>' + h + '</div>' + helpBox;
     }
-    if (f.t === 's') h = '<div class="cbwrap"><input id="' + id + '" data-k="' + f.k + '" data-combo="1" type="text" value="' + esc(v) + '" placeholder="choose or type" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list"></div>';
+    if (f.t === 's') h = '<div class="cbwrap"><input id="' + id + '" data-k="' + f.k + '" data-combo="1" type="text" value="' + esc(v) + '" placeholder="' + (f.line ? '' : 'choose or type') + '" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list"></div>';
     else if (f.t === 'a') h = '<textarea id="' + id + '" data-k="' + f.k + '">' + esc(v) + '</textarea>';
-    else h = '<input id="' + id + '" data-k="' + f.k + '" type="' + (f.t === 'n' ? 'number' : f.t === 'd' ? 'date' : 'text') + '"' + (f.t === 'n' ? ' step="any" inputmode="decimal"' : '') + ' value="' + esc(v) + '" autocomplete="off">';
-    return '<div class="' + cls + '"><span class="lab"' + tip + '><label for="' + id + '">' + lab + '</label>' + qm + '</span>' + h + (f.hint ? '<span class="hint">' + esc(f.hint) + '</span>' : '') + helpBox + '</div>';
+    else h = '<input id="' + id + '" data-k="' + f.k + '" type="' + (f.t === 'n' ? 'number' : f.t === 'd' ? 'date' : 'text') + '"' + (f.t === 'n' ? ' step="any" inputmode="decimal"' : '') + ' value="' + esc(v) + '"' + (f.ph ? ' placeholder="' + f.ph + '"' : '') + ' autocomplete="off">';
+    if (f.line) { lineHelp += helpBox; helpBox = ''; }
+    return '<div class="' + cls + '"><span class="lab"' + tip + '>' + labParts(f, qm, id) + '</span>' + h + (f.hint ? '<span class="hint">' + esc(f.hint) + '</span>' : '') + '</div>' + helpBox;
   }
   function soilTable() {
     var texOpts = '<option value=""></option>' + Object.keys(TEX).map(function (k) { return '<option value="' + k + '">' + k + '</option>'; }).join('');
@@ -203,7 +223,7 @@
       var extra = '';
       if (s.gps) extra = '<div class="fld w3"><div class="opts"><button type="button" class="btn" id="gpsBtn">Use GPS for this plot</button><button type="button" class="btn" id="trsBtn">Fill T-R-S from location</button></div><span class="hint" id="gpsNote">GPS fills latitude, longitude, UTM, accuracy, and township, range, section and quarters. You can also type latitude and longitude; the rest fills in.</span></div>';
       if (s.plotsize) extra = '<div class="fld w3"><div class="opts"><button type="button" class="btn" data-size="10">10 × 10 m (open)</button><button type="button" class="btn" data-size="20">20 × 20 m (wooded)</button></div></div>';
-      return '<div class="sec"><h2>' + s.title + '</h2><div class="sec-body">' + extra + s.fields.map(fieldHTML).join('') + (s.soil ? soilTable() : '') + (s.trees ? treeTable() : '') + '</div></div>';
+      return '<div class="sec"><h2>' + s.title + '</h2><div class="sec-body">' + extra + fieldsHTML(s.fields) + (s.soil ? soilTable() : '') + (s.trees ? treeTable() : '') + '</div></div>';
     }).join('');
   }
   function setSite(k, v) {
@@ -271,6 +291,13 @@
       var t = e.target.closest('button'); if (!t) return;
       if (t.hasAttribute('data-help')) {
         var hb = $('help-' + t.getAttribute('data-help')), open = hb.hidden;
+        var fld = t.closest('.fld');
+        if (open && fld && hb.parentNode === fld.parentNode && hb.parentNode.classList.contains('sec-body')) {
+          // open the guidance under the whole row the field sits in, at full width
+          var last = fld, x = fld.nextElementSibling, top = fld.offsetTop;
+          while (x && (x.classList.contains('help') || (x.classList.contains('fld') && x.offsetTop === top))) { if (x.classList.contains('fld') || !x.hidden) last = x; x = x.nextElementSibling; }
+          if (last !== hb) last.parentNode.insertBefore(hb, last.nextSibling);
+        }
         hb.hidden = !open; t.setAttribute('aria-expanded', String(open)); return;
       }
       if (t.id === 'gpsBtn') return useGPS();
@@ -359,7 +386,7 @@
     $('s2head').innerHTML = [['Surveyor’s relevé #', s.surveyors_releve_nbr], ['Surveyor', s.lead_surveyors_name], ['Date', s.date_], ['County', s.county_name], ['Place name', s.place_name], ['DNR relevé #', s.dnr_releve_nbr]]
       .map(function (p) { return '<div><b>' + p[0] + ':</b> ' + (p[1] ? esc(p[1]) : '<span class="note">blank</span>') + '</div>'; }).join('');
     $('barTitle').textContent = (s.surveyors_releve_nbr || 'New relevé') + (s.place_name ? ' · ' + s.place_name : '');
-    $('barSub').textContent = (s.date_ || '') + (plot.revisitOf ? ' · revisit' : '') + ' · CCES v0.1.3';
+    $('barSub').textContent = (s.date_ || '') + (plot.revisitOf ? ' · revisit' : '') + ' · CCES v0.1.6';
   }
   function groupWhat(g) {
     if (!g.phys) return 'Type the life form and height class, for example E4, D1-3 or G2.';

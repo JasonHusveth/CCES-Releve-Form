@@ -6,7 +6,9 @@ self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).t
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).then(function (r) {
+  var same = new URL(e.request.url).origin === location.origin;
+  // The app's own files skip the browser's 10-minute copy, so a new upload shows on the next reload.
+  e.respondWith((same ? fetch(e.request.url, { cache: 'no-store' }) : fetch(e.request)).then(function (r) {
     if (r && r.ok && new URL(e.request.url).origin === location.origin) { var copy = r.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, copy); }); }
     return r;
   }).catch(function () { return caches.match(e.request, { ignoreSearch: true }).then(function (m) { return m || caches.match('index.html'); }); }));
